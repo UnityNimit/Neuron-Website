@@ -2,24 +2,34 @@ import { useState, useEffect } from 'react';
 import { ChevronDown } from 'lucide-react';
 import PixelBlast from '../components/PixelBlast';
 import ScrambledText from '../components/ScrambledText';
+import CountUp from '../components/CountUp';
 import Footer from '../components/Footer';
 import NeuronHeroEngine from '../components/graph/NeuronHeroEngine';
 import SpatialSnippetsShowcase from '../components/showcase/SpatialSnippetsShowcase';
-import AntigravityAgentShowcase from '../components/showcase/AntigravityAgentShowcase';
+import AiAgentShowcase from '../components/showcase/AiAgentShowcase';
 import NeuronThemeShowcase from '../components/showcase/NeuronThemeShowcase';
 import { ScrollReveal, ScrollWriteHeading } from '../components/ScrollReveal';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
-import { useReleases } from '../context/ReleaseContext';
+import { useDownloadCount } from '../hooks/useDownloadCount';
+
+const WINDOWS_DOWNLOAD_URL = 'https://github.com/UnityNimit/Neuron/releases/download/v1.2.0/Neuron_1.2.0_x64-setup.exe';
 
 export default function Home() {
   const { t } = useLanguage();
   const { isDark } = useTheme();
-  const { downloads, userPlatform, isMobile } = useReleases();
-  const [scrollOpacity, setScrollOpacity] = useState(1);
+  const { totalDownloads, registerDownloadClick } = useDownloadCount();
+  const [counterCycle, setCounterCycle] = useState(0);
 
-  const primaryBtnClass = "h-8 px-4 rounded-lg bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] font-semibold text-xs hover:opacity-90 transition-all inline-flex items-center justify-center cursor-pointer active:scale-[0.98] shadow-sm shrink-0";
-  const secondaryBtnClass = "h-8 px-4 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-strong)] text-[var(--text-primary)] font-medium text-xs hover:border-[var(--text-muted)] transition-all inline-flex items-center justify-center cursor-pointer active:scale-[0.98] shrink-0";
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        setCounterCycle(prev => prev + 1);
+      }
+    }, 2000);
+    return () => clearInterval(interval);
+  }, []);
+  const [scrollOpacity, setScrollOpacity] = useState(1);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -32,9 +42,9 @@ export default function Home() {
   }, []);
 
   const scrollToDemo = () => {
-    const targetEl = document.getElementById('demo-viewport') || document.getElementById('features-viewport');
-    if (targetEl) {
-      targetEl.scrollIntoView({ behavior: 'smooth' });
+    const demoEl = document.getElementById('demo-viewport');
+    if (demoEl) {
+      demoEl.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
@@ -86,28 +96,22 @@ export default function Home() {
         {/* ========================================================================= */}
         {/* 1. HERO VIEWPORT (Only Brand & Download visible on initial load)          */}
         {/* ========================================================================= */}
-        <section 
-          className="min-h-0 sm:min-h-[100dvh] max-w-7xl mx-auto flex flex-col justify-between items-center text-center px-4 sm:px-8 md:px-12 pt-14 sm:pt-20 pb-6 sm:pb-6 relative"
-          style={{
-            paddingLeft: 'max(1rem, env(safe-area-inset-left))',
-            paddingRight: 'max(1rem, env(safe-area-inset-right))'
-          }}
-        >
+        <section className="min-h-[100dvh] max-w-7xl mx-auto flex flex-col justify-between items-center text-center px-6 sm:px-8 md:px-12 pt-20 pb-6 relative">
           
           {/* Centered Brand & Utilitarian Download Button - Positioned Higher */}
-          <div className="flex flex-col items-center max-w-5xl mx-auto mt-2 sm:mt-10 md:mt-14 mb-4 sm:mb-auto w-full">
+          <div className="flex flex-col items-center max-w-5xl mx-auto mt-6 sm:mt-10 md:mt-14 mb-auto w-full">
             
             {/* Headline & Bold Brand */}
-            <div className="flex flex-col items-center gap-1 sm:gap-1.5 mb-4 sm:mb-8 pointer-events-auto max-w-5xl mx-auto px-2">
+            <div className="flex flex-col items-center gap-1.5 mb-8 pointer-events-auto max-w-5xl mx-auto px-2">
               <h1 
-                style={{ fontSize: 'clamp(2rem, 6vw, 6.25rem)', lineHeight: 1.05 }}
+                style={{ fontSize: 'clamp(2.75rem, 7.5vw, 6.25rem)', lineHeight: 1.05 }}
                 className="font-black tracking-tighter text-[var(--text-primary)] uppercase select-none"
               >
                 {t('hero.spatialIde', 'THE SPATIAL IDE')}
               </h1>
               <ScrambledText
-                style={{ fontSize: 'clamp(1.75rem, 5vw, 4.5rem)', lineHeight: 1.05 }}
-                className="!m-0 !max-w-none !font-sans font-bold tracking-tighter text-black dark:text-[#60A5FA] mt-0.5 sm:mt-1"
+                style={{ fontSize: 'clamp(2.25rem, 6vw, 4.5rem)', lineHeight: 1.05 }}
+                className="!m-0 !max-w-none !font-sans font-bold tracking-tighter text-black dark:text-[#60A5FA] mt-1"
                 radius={150}
                 duration={1.5}
                 speed={0.4}
@@ -117,46 +121,67 @@ export default function Home() {
               </ScrambledText>
             </div>
 
-            {/* Utilitarian CTA Buttons - 3 Side-by-Side (Windows, Mac, Linux) OR Mobile Notice */}
-            {isMobile ? (
-              <div id="download-hero" className="flex items-center justify-center w-full max-w-2xl pointer-events-auto py-1">
-                <span className="text-xs sm:text-sm text-[var(--text-secondary)] font-medium select-none">
-                  {t('hero.comingSoonDevice', 'Coming soon on your device')}
-                </span>
-              </div>
-            ) : (
-              <div id="download-hero" className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 w-full max-w-2xl pointer-events-auto">
-                {/* Windows: Active */}
-                <a 
-                  href={downloads.windows?.url}
-                  download={downloads.windows?.name}
-                  className={userPlatform === 'windows' ? primaryBtnClass : secondaryBtnClass}
-                >
-                  <span>{t('hero.downloadWindows', 'Download for Windows')}</span>
-                </a>
+            {/* Utilitarian CTA Buttons - 3 Side-by-Side (Windows, Mac, Linux) */}
+            <div id="download-hero" className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 w-full max-w-2xl pointer-events-auto">
+              {/* Windows: Active */}
+              <a 
+                href={WINDOWS_DOWNLOAD_URL}
+                download="Neuron_1.2.0_x64-setup.exe"
+                onClick={registerDownloadClick}
+                className="h-8 px-4 rounded-lg bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] font-semibold text-xs hover:opacity-90 transition-all inline-flex items-center justify-center cursor-pointer active:scale-[0.98] shadow-sm shrink-0"
+              >
+                <span>{t('hero.downloadWindows', 'Download for Windows')}</span>
+              </a>
 
-                {/* Mac: Active */}
-                <a
-                  href={downloads.mac?.url}
-                  download={downloads.mac?.name}
-                  className={userPlatform === 'mac' ? primaryBtnClass : secondaryBtnClass}
-                >
-                  <span>{t('hero.downloadMac', 'Download for Mac')}</span>
-                </a>
+              {/* Mac: Greyed out Coming Soon */}
+              <button
+                disabled
+                className="h-8 px-3.5 rounded-lg bg-slate-800 text-slate-400 font-medium text-xs inline-flex items-center justify-center gap-1.5 cursor-not-allowed select-none transition-all shrink-0"
+              >
+                <span>{t('hero.downloadMac', 'Download for Mac')}</span>
+                
+              </button>
 
-                {/* Linux: Active */}
-                <a
-                  href={downloads.linux?.url}
-                  download={downloads.linux?.name}
-                  className={userPlatform === 'linux' ? primaryBtnClass : secondaryBtnClass}
-                >
-                  <span>{t('hero.downloadLinux', 'Download for Linux')}</span>
-                </a>
-              </div>
-            )}
+              {/* Linux: Greyed out Coming Soon */}
+              <button
+                disabled
+                className="h-8 px-3.5 rounded-lg bg-slate-800 text-slate-400 font-medium text-xs inline-flex items-center justify-center gap-1.5 cursor-not-allowed select-none transition-all shrink-0"
+              >
+                <span>{t('hero.downloadLinux', 'Download for Linux')}</span>
+                
+              </button>
+            </div>
+
+            {/* Minimalist Live Total Download Counter */}
+            <div
+              className="mt-5 sm:mt-7 flex flex-col items-center justify-center select-none pointer-events-auto"
+              title="Live total downloads across all Neuron releases (refreshes every 2s)"
+            >
+              <CountUp
+                key={counterCycle}
+                from={0}
+                to={totalDownloads}
+                mode="count"
+                easing="easeOut"
+                format="standard"
+                separator=","
+                prefix=""
+                suffix="+"
+                direction="up"
+                duration={0.9}
+                delay={0}
+                trigger="load"
+                replayOnHover
+                className="count-up-text font-sans text-[var(--text-primary)] tracking-tight leading-none tabular-nums"
+                style={{ fontSize: 'clamp(2.75rem, 5vw, 4rem)', fontWeight: 700 }}
+              />
+              <span className="mt-1.5 text-[11px] font-mono uppercase tracking-[0.2em] text-[var(--text-muted)]">
+                total downloads
+              </span>
+            </div>
           </div>
 
-          {/* Super Cool Minimalist Scroll Indicator with text & fade-away animation - Desktop Only */}
+          {/* Super Cool Minimalist Scroll Indicator with text & fade-away animation */}
           <div 
             style={{ 
               opacity: scrollOpacity,
@@ -164,7 +189,7 @@ export default function Home() {
               pointerEvents: scrollOpacity <= 0.05 ? 'none' : 'auto',
               transition: 'opacity 0.15s ease-out, transform 0.15s ease-out'
             }}
-            className="hidden md:flex w-full flex-col items-center justify-center pb-8 shrink-0 select-none"
+            className="w-full flex flex-col items-center justify-center pb-8 shrink-0 select-none"
           >
             <span className="text-[11px] font-mono tracking-widest uppercase text-[var(--text-muted)] mb-2 transition-colors">
               {t('hero.scrollFuture', 'Scroll into the future of IDEs')}
@@ -185,34 +210,18 @@ export default function Home() {
         </section>
 
         {/* ========================================================================= */}
-        {/* 2. SPATIAL IDE DEMO WINDOW (Desktop only, hidden on mobile)                */}
+        {/* 2. SPATIAL IDE DEMO WINDOW (Revealed smoothly upon scrolling)              */}
         {/* ========================================================================= */}
-        {!isMobile && (
-          <ScrollReveal className="hidden md:block">
-            <section 
-              id="demo-viewport" 
-              className="w-full max-w-7xl mx-auto mb-16 sm:mb-28 px-4 sm:px-8 md:px-12 pt-4"
-              style={{
-                paddingLeft: 'max(1rem, env(safe-area-inset-left))',
-                paddingRight: 'max(1rem, env(safe-area-inset-right))'
-              }}
-            >
-              <div className="w-full text-left">
-                <NeuronHeroEngine />
-              </div>
-            </section>
-          </ScrollReveal>
-        )}
+        <ScrollReveal>
+          <section id="demo-viewport" className="w-full max-w-7xl mx-auto mb-20 sm:mb-28 px-6 sm:px-8 md:px-12 pt-4">
+            <div className="w-full text-left">
+              <NeuronHeroEngine />
+            </div>
+          </section>
+        </ScrollReveal>
 
         {/* Container for remaining showcase sections */}
-        <div 
-          id="features-viewport"
-          className="w-full max-w-7xl mx-auto px-4 sm:px-8 md:px-12 pt-6 sm:pt-0"
-          style={{
-            paddingLeft: 'max(1rem, env(safe-area-inset-left))',
-            paddingRight: 'max(1rem, env(safe-area-inset-right))'
-          }}
-        >
+        <div className="w-full max-w-7xl mx-auto px-6 sm:px-8 md:px-12">
           {/* ========================================================================= */}
           {/* SPATIAL OBSERVABILITY FEATURE SNIPPETS WALKTHROUGH                         */}
           {/* ========================================================================= */}
@@ -221,22 +230,18 @@ export default function Home() {
           </ScrollReveal>
 
           {/* ========================================================================= */}
-          {/* AI INTEGRATION SHOWCASE (Desktop only, hidden on mobile)                  */}
+          {/* AI INTEGRATION SHOWCASE                                                   */}
           {/* ========================================================================= */}
-          {!isMobile && (
-            <ScrollReveal className="hidden md:block">
-              <AntigravityAgentShowcase />
-            </ScrollReveal>
-          )}
+          <ScrollReveal>
+            <AiAgentShowcase />
+          </ScrollReveal>
 
           {/* ========================================================================= */}
-          {/* THEME SHOWCASE (Desktop only, hidden on mobile)                           */}
+          {/* THEME SHOWCASE                                                            */}
           {/* ========================================================================= */}
-          {!isMobile && (
-            <ScrollReveal className="hidden md:block">
-              <NeuronThemeShowcase />
-            </ScrollReveal>
-          )}
+          <ScrollReveal>
+            <NeuronThemeShowcase />
+          </ScrollReveal>
 
           {/* ========================================================================= */}
           {/* BOTTOM CALL-TO-ACTION WITH WRITE ANIMATION                                 */}
@@ -248,45 +253,38 @@ export default function Home() {
                 as="h2"
                 speed={35}
                 delay={100}
-                style={{ fontSize: 'clamp(2rem, 5.5vw, 4.5rem)', lineHeight: 1.05 }}
+                style={{ fontSize: 'clamp(2.5rem, 6vw, 4.5rem)', lineHeight: 1.05 }}
                 className="font-black tracking-tighter text-[var(--text-primary)] mb-6 select-none"
               />
-              {isMobile ? (
-                <div className="flex items-center justify-center max-w-2xl mx-auto py-1">
-                  <span className="text-xs sm:text-sm text-[var(--text-secondary)] font-medium select-none">
-                    {t('hero.comingSoonDevice', 'Coming soon on your device')}
-                  </span>
-                </div>
-              ) : (
-                <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 max-w-2xl mx-auto">
-                  {/* Windows: Active */}
-                  <a 
-                    href={downloads.windows?.url}
-                    download={downloads.windows?.name}
-                    className={userPlatform === 'windows' ? primaryBtnClass : secondaryBtnClass}
-                  >
-                    <span>{t('hero.downloadWindows', 'Download for Windows')}</span>
-                  </a>
+              <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 max-w-2xl mx-auto">
+                {/* Windows: Active */}
+                <a 
+                  href={WINDOWS_DOWNLOAD_URL}
+                  download="Neuron_1.2.0_x64-setup.exe"
+                  onClick={registerDownloadClick}
+                  className="h-8 px-4 rounded-lg bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] font-semibold text-xs hover:opacity-90 transition-all inline-flex items-center justify-center cursor-pointer active:scale-[0.98] shadow-sm shrink-0"
+                >
+                  <span>{t('hero.downloadWindows', 'Download for Windows')}</span>
+                </a>
 
-                  {/* Mac: Active */}
-                  <a
-                    href={downloads.mac?.url}
-                    download={downloads.mac?.name}
-                    className={userPlatform === 'mac' ? primaryBtnClass : secondaryBtnClass}
-                  >
-                    <span>{t('hero.downloadMac', 'Download for Mac')}</span>
-                  </a>
+                {/* Mac: Greyed out Coming Soon */}
+                <button
+                  disabled
+                className="h-8 px-3.5 rounded-lg bg-slate-800 text-slate-400 font-medium text-xs inline-flex items-center justify-center gap-1.5 cursor-not-allowed select-none transition-all shrink-0"
+                >
+                  <span>{t('hero.downloadMac', 'Download for Mac')}</span>
+                  
+                </button>
 
-                  {/* Linux: Active */}
-                  <a
-                    href={downloads.linux?.url}
-                    download={downloads.linux?.name}
-                    className={userPlatform === 'linux' ? primaryBtnClass : secondaryBtnClass}
-                  >
-                    <span>{t('hero.downloadLinux', 'Download for Linux')}</span>
-                  </a>
-                </div>
-              )}
+                {/* Linux: Greyed out Coming Soon */}
+                <button
+                  disabled
+                className="h-8 px-3.5 rounded-lg bg-slate-800 text-slate-400 font-medium text-xs inline-flex items-center justify-center gap-1.5 cursor-not-allowed select-none transition-all shrink-0"
+                >
+                  <span>{t('hero.downloadLinux', 'Download for Linux')}</span>
+                  
+                </button>
+              </div>
             </section>
           </ScrollReveal>
         </div>
